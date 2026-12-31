@@ -127,12 +127,14 @@ class WorkflowPolicyTests(unittest.TestCase):
                 self.assertNotRegex(path.read_text(errors="replace"), r"(?i)blacksmith", path)
         self.assertEqual(
             self.build["jobs"]["build"]["runs-on"],
-            "${{ vars.QUARTZ_WEBKIT_RUNNER || 'macos-26' }}",
+            "${{ vars.QUARTZ_WEBKIT_RUNNER || 'xcode-27' }}",
         )
         self.assertEqual(
             self.release["jobs"]["release"]["runs-on"],
-            "${{ vars.QUARTZ_WEBKIT_RUNNER || 'macos-26' }}",
+            "${{ vars.QUARTZ_WEBKIT_RUNNER || 'xcode-27' }}",
         )
+        self.assertIn("Scripts/select-xcode.sh", str(self.build["jobs"]["build"]))
+        self.assertIn("Scripts/select-xcode.sh", str(self.release["jobs"]["release"]))
         self.assertEqual(self.release["jobs"]["verify-published-release"]["runs-on"], "macos-15")
         self.assertEqual(self.release["jobs"]["activate-published-feed"]["runs-on"], "macos-15")
         for workflow in self.workflows.values():
@@ -140,7 +142,7 @@ class WorkflowPolicyTests(unittest.TestCase):
                 runner = job["runs-on"]
                 if "QUARTZ_WEBKIT_RUNNER" in runner:
                     continue
-                self.assertRegex(runner, r"^(ubuntu|macos|windows)-", name)
+                self.assertRegex(runner, r"^(ubuntu|macos|windows|xcode)-", name)
 
     def test_only_publication_and_explicit_feed_activation_receive_write_permissions(self):
         self.assertEqual(self.release["permissions"], {"contents": "read"})

@@ -130,15 +130,16 @@ jobs:
       contents: write
       issues: write
       pull-requests: write
-    runs-on: ${{ vars.QUARTZ_WEBKIT_RUNNER || 'macos-26' }}
+    runs-on: ${{ vars.QUARTZ_WEBKIT_RUNNER || 'xcode-27' }}
     timeout-minutes: 360
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
+
+      - name: Select Xcode 27.3
+        run: Scripts/select-xcode.sh
 
       - name: Prepare the dispatch snapshot on a local release branch
         id: prepare-release-branch

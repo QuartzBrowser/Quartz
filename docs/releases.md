@@ -61,8 +61,8 @@ plutil -lint "$QUARTZ_DIST/Quartz.app/Contents/Info.plist"
 /usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$QUARTZ_DIST/Quartz.app/Contents/Info.plist"
 codesign --verify --deep --strict --verbose=2 "$QUARTZ_DIST/Quartz.app"
 codesign --display --verbose=4 "$QUARTZ_DIST/Quartz.app"
-xcrun lipo "$QUARTZ_DIST/Quartz.app/Contents/MacOS/Quartz" -verify_arch arm64 x86_64
-xcrun lipo "$QUARTZ_DIST/Quartz.app/Contents/Frameworks/Sparkle.framework/Versions/B/Sparkle" -verify_arch arm64 x86_64
+Scripts/verify-universal-archs.sh "$QUARTZ_DIST/Quartz.app/Contents/MacOS/Quartz" arm64 x86_64
+Scripts/verify-universal-archs.sh "$QUARTZ_DIST/Quartz.app/Contents/Frameworks/Sparkle.framework/Versions/B/Sparkle" arm64 x86_64
 "$QUARTZ_DIST/Quartz.app/Contents/MacOS/Quartz" --quartz-webkit-info
 "$QUARTZ_DIST/Quartz.app/Contents/MacOS/Quartz" --quartz-webkit-smoke-test
 ```
@@ -227,7 +227,7 @@ No engine tip is selected automatically. Review the
 [engine procedure](WEBKIT_MAINTENANCE.md) and [beta/stable promotion workflow](BETA_UPDATES.md).
 
 The serialized job snapshots the selected application's revision at dispatch,
-selects Xcode 26.6 on the configured macOS 26 runner, restores exact verified
+selects Xcode 27.3 on the configured Xcode 27 runner, restores exact verified
 engine products or builds them, and runs tests, packaging/runtime, and updater
 checks. The pin commit gate refuses application-branch movement during validation.
 semantic-release then packages and signs the release, publishes versioned GitHub

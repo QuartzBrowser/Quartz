@@ -47,15 +47,16 @@ jobs:
 
   build:
     needs: workflow-policy
-    name: Test and package Quartz WebKit (Xcode 26.6)
-    runs-on: ${{ vars.QUARTZ_WEBKIT_RUNNER || 'macos-26' }}
+    name: Test and package Quartz WebKit (Xcode 27.3)
+    runs-on: ${{ vars.QUARTZ_WEBKIT_RUNNER || 'xcode-27' }}
     timeout-minutes: 360
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+
+      - name: Select Xcode 27.3
+        run: Scripts/select-xcode.sh
 
       - name: Stage the exact engine candidate for this validation run
         id: stage-engine-candidate
@@ -99,7 +100,7 @@ jobs:
 
       - name: Verify universal package
         run: |
-          xcrun lipo dist/Quartz.app/Contents/MacOS/Quartz -verify_arch arm64 x86_64
+          Scripts/verify-universal-archs.sh dist/Quartz.app/Contents/MacOS/Quartz arm64 x86_64
           unzip -t dist/Quartz.zip
           QUARTZ_UNPACKED="$(mktemp -d)"
           trap 'rm -rf "$QUARTZ_UNPACKED"' EXIT

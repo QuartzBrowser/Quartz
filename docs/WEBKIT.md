@@ -246,6 +246,35 @@ default to two jobs.
 A cold universal engine build still needs hosted validation for its time limit;
 a cache hit avoids that compilation but always revalidates the prepared products.
 
+### Owner Mac fallback
+
+GitHub-hosted `macos-26` remains the default. If hosted macOS capacity is
+unavailable, the owner can register an Apple Silicon Mac as a repository
+self-hosted runner with labels `self-hosted`, `macOS`, `ARM64`, and `quartz-mac`.
+That Mac needs Xcode 26.6, either at `/Applications/Xcode_26.6.app` or as the
+selected `Xcode.app`.
+
+Leave repository variable `QUARTZ_USE_SELF_HOSTED` unset or `false` until the
+Mac is online. Set it to `true` only after the runner is registered. When it is
+enabled, a selector job on `ubuntu-latest` sends the WebKit build and release
+jobs to `quartz-mac` only for trusted owner events:
+
+- `push` to `main` by `culpen90`
+- tag pushes by `culpen90`
+- `workflow_dispatch` by `culpen90`
+
+`github.actor` and `github.triggering_actor` must both be `culpen90`, and
+`github.repository` must be `QuartzBrowser/Quartz`. Pull requests, including
+owner pull requests and fork pull requests, always stay on GitHub-hosted
+runners. Beta branch pushes also stay on GitHub-hosted runners. If
+`QUARTZ_WEBKIT_RUNNER` is set, it can override the hosted default; a self-hosted
+override is ignored unless the event is trusted.
+
+This repository is public, so keep the Mac off untrusted code. In
+**Settings > Actions > General**, set fork pull request workflow approval to
+**Require approval for all external contributors**. Review workflow diffs before
+approving a held fork run. Do not store unrelated secrets on the runner Mac.
+
 ## Upstream implementation references
 
 These links follow the engine development branch. Use the revision in

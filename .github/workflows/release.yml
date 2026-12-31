@@ -122,23 +122,71 @@ jobs:
           fi
           python3 Scripts/update-webkit.py plan --channel "$QUARTZ_RELEASE_CHANNEL" "${QUARTZ_PLAN_ARGS[@]}"
 
+  select-webkit-runner:
+    name: Select a trusted WebKit runner
+    needs: validate-request
+    if: github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/beta') && inputs.verify_version == '' && inputs.activate_version == ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      runner: ${{ steps.select.outputs.runner }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Choose GitHub-hosted or the owner's Mac
+        id: select
+        env:
+          QUARTZ_EVENT_NAME: ${{ github.event_name }}
+          QUARTZ_REPOSITORY: ${{ github.repository }}
+          QUARTZ_ACTOR: ${{ github.actor }}
+          QUARTZ_TRIGGERING_ACTOR: ${{ github.triggering_actor }}
+          QUARTZ_REF: ${{ github.ref }}
+          QUARTZ_USE_SELF_HOSTED: ${{ vars.QUARTZ_USE_SELF_HOSTED }}
+          QUARTZ_WEBKIT_RUNNER: ${{ vars.QUARTZ_WEBKIT_RUNNER }}
+          QUARTZ_HOSTED_RUNNER: macos-26
+        run: python3 Scripts/select-webkit-runner.py
+
   release:
-    needs: engine-update
+    needs: [engine-update, select-webkit-runner]
     if: github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/beta') && inputs.verify_version == '' && inputs.activate_version == ''
     name: Release with Quartz WebKit
     permissions:
       contents: write
       issues: write
       pull-requests: write
-    runs-on: ${{ vars.QUARTZ_WEBKIT_RUNNER || 'macos-26' }}
+    runs-on: ${{ fromJSON(needs.select-webkit-runner.outputs.runner) }}
     timeout-minutes: 360
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
+
+      - name: Refuse untrusted self-hosted execution
+        env:
+          QUARTZ_EVENT_NAME: ${{ github.event_name }}
+          QUARTZ_REPOSITORY: ${{ github.repository }}
+          QUARTZ_ACTOR: ${{ github.actor }}
+          QUARTZ_TRIGGERING_ACTOR: ${{ github.triggering_actor }}
+          QUARTZ_REF: ${{ github.ref }}
+          QUARTZ_USE_SELF_HOSTED: ${{ vars.QUARTZ_USE_SELF_HOSTED }}
+          QUARTZ_WEBKIT_RUNNER: ${{ vars.QUARTZ_WEBKIT_RUNNER }}
+          QUARTZ_HOSTED_RUNNER: macos-26
+        run: python3 Scripts/select-webkit-runner.py --assert-safe
+
+      - name: Select Xcode 26.6 when that install is present
+        run: |
+          if [[ -d /Applications/Xcode_26.6.app/Contents/Developer ]]; then
+            echo "DEVELOPER_DIR=/Applications/Xcode_26.6.app/Contents/Developer" >> "$GITHUB_ENV"
+          elif xcodebuild -version | grep -q 'Xcode 26.6'; then
+            echo "DEVELOPER_DIR=$(xcode-select -p)" >> "$GITHUB_ENV"
+          else
+            echo "error: Xcode 26.6 is required" >&2
+            xcodebuild -version >&2 || true
+            exit 1
+          fi
 
       - name: Prepare the dispatch snapshot on a local release branch
         id: prepare-release-branch

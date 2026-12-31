@@ -125,22 +125,69 @@ class WorkflowPolicyTests(unittest.TestCase):
         for path in github_dir.rglob("*"):
             if path.is_file():
                 self.assertNotRegex(path.read_text(errors="replace"), r"(?i)blacksmith", path)
+        self.assertEqual(self.build["jobs"]["select-webkit-runner"]["runs-on"], "ubuntu-latest")
+        self.assertEqual(self.release["jobs"]["select-webkit-runner"]["runs-on"], "ubuntu-latest")
         self.assertEqual(
             self.build["jobs"]["build"]["runs-on"],
-            "${{ vars.QUARTZ_WEBKIT_RUNNER || 'macos-26' }}",
+            "${{ fromJSON(needs.select-webkit-runner.outputs.runner) }}",
         )
         self.assertEqual(
             self.release["jobs"]["release"]["runs-on"],
-            "${{ vars.QUARTZ_WEBKIT_RUNNER || 'macos-26' }}",
+            "${{ fromJSON(needs.select-webkit-runner.outputs.runner) }}",
         )
         self.assertEqual(self.release["jobs"]["verify-published-release"]["runs-on"], "macos-15")
         self.assertEqual(self.release["jobs"]["activate-published-feed"]["runs-on"], "macos-15")
         for workflow in self.workflows.values():
             for name, job in workflow["jobs"].items():
                 runner = job["runs-on"]
-                if "QUARTZ_WEBKIT_RUNNER" in runner:
+                self.assertNotRegex(runner, r"(?i)self-hosted|quartz-mac", name)
+                if "select-webkit-runner.outputs.runner" in runner:
                     continue
                 self.assertRegex(runner, r"^(ubuntu|macos|windows)-", name)
+
+    def test_pull_request_events_cannot_select_a_self_hosted_runner(self):
+        self.assertIn("pull_request", self.build["on"])
+        self.assertNotIn("pull_request_target", self.build["on"])
+        self.assertNotIn("pull_request", self.release["on"])
+        selector = ROOT / "Scripts" / "select-webkit-runner.py"
+        pull_request_cases = [
+            {"QUARTZ_ACTOR": "culpen90", "QUARTZ_TRIGGERING_ACTOR": "culpen90"},
+            {"QUARTZ_ACTOR": "external-contributor", "QUARTZ_TRIGGERING_ACTOR": "external-contributor"},
+            {"QUARTZ_ACTOR": "culpen90", "QUARTZ_WEBKIT_RUNNER": "quartz-mac"},
+            {"QUARTZ_ACTOR": "culpen90", "QUARTZ_WEBKIT_RUNNER": "self-hosted"},
+            {"QUARTZ_REPOSITORY": "attacker/Quartz"},
+        ]
+        for case in pull_request_cases:
+            environment = {
+                "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
+                "QUARTZ_EVENT_NAME": "pull_request",
+                "QUARTZ_REPOSITORY": "QuartzBrowser/Quartz",
+                "QUARTZ_ACTOR": "culpen90",
+                "QUARTZ_TRIGGERING_ACTOR": "culpen90",
+                "QUARTZ_REF": "refs/pull/1/merge",
+                "QUARTZ_USE_SELF_HOSTED": "true",
+                "QUARTZ_WEBKIT_RUNNER": "",
+                "QUARTZ_HOSTED_RUNNER": "macos-26",
+            }
+            environment.update(case)
+            with self.subTest(**case):
+                result = subprocess.run(
+                    ["python3", str(selector)],
+                    cwd=ROOT,
+                    env=environment,
+                    text=True,
+                    capture_output=True,
+                    check=True,
+                    timeout=10,
+                )
+                runner = json.loads(result.stdout)
+                self.assertIsInstance(runner, str)
+                self.assertRegex(runner, r"^(ubuntu|macos|windows)-")
+                self.assertNotRegex(result.stdout, r"(?i)self-hosted|quartz-mac")
+        for job_name in ("build",):
+            job_text = str(self.build["jobs"][job_name])
+            self.assertIn("select-webkit-runner.py --assert-safe", job_text)
+        self.assertIn("select-webkit-runner.py --assert-safe", str(self.release["jobs"]["release"]))
 
     def test_only_publication_and_explicit_feed_activation_receive_write_permissions(self):
         self.assertEqual(self.release["permissions"], {"contents": "read"})

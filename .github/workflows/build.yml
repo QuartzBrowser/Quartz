@@ -136,7 +136,7 @@ jobs:
 
       - name: Verify universal package
         run: |
-          xcrun lipo dist/Quartz.app/Contents/MacOS/Quartz -verify_arch arm64 x86_64
+          Scripts/verify-universal-archs.sh dist/Quartz.app/Contents/MacOS/Quartz arm64 x86_64
           unzip -t dist/Quartz.zip
           QUARTZ_UNPACKED="$(mktemp -d)"
           trap 'rm -rf "$QUARTZ_UNPACKED"' EXIT

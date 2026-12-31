@@ -48,7 +48,7 @@ FIRST_ARCHIVE="${DIST_DIR}/release/Quartz-v1.0.1-macos-universal.zip"
 FIRST_FEED="${DIST_DIR}/release/appcast.xml"
 DOWNLOAD_URL="https://github.com/QuartzBrowser/Quartz/releases/download/v1.0.1/Quartz-v1.0.1-macos-universal.zip"
 codesign --verify --deep --strict "${FIRST_APP}"
-xcrun lipo "${FIRST_APP}/Contents/MacOS/Quartz" -verify_arch arm64 x86_64
+Scripts/verify-universal-archs.sh "${FIRST_APP}/Contents/MacOS/Quartz" arm64 x86_64
 "${SPARKLE_TOOLS}/sign_update" --ed-key-file "${TEST_DIR}/private-key" --verify "${FIRST_FEED}"
 Scripts/verify-update.swift "${FIRST_APP}" "${FIRST_ARCHIVE}" "${FIRST_FEED}" 1.0.1 "${DOWNLOAD_URL}"
 

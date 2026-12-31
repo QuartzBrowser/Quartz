@@ -61,8 +61,8 @@ plutil -lint "$QUARTZ_DIST/Quartz.app/Contents/Info.plist"
 /usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$QUARTZ_DIST/Quartz.app/Contents/Info.plist"
 codesign --verify --deep --strict --verbose=2 "$QUARTZ_DIST/Quartz.app"
 codesign --display --verbose=4 "$QUARTZ_DIST/Quartz.app"
-xcrun lipo "$QUARTZ_DIST/Quartz.app/Contents/MacOS/Quartz" -verify_arch arm64 x86_64
-xcrun lipo "$QUARTZ_DIST/Quartz.app/Contents/Frameworks/Sparkle.framework/Versions/B/Sparkle" -verify_arch arm64 x86_64
+Scripts/verify-universal-archs.sh "$QUARTZ_DIST/Quartz.app/Contents/MacOS/Quartz" arm64 x86_64
+Scripts/verify-universal-archs.sh "$QUARTZ_DIST/Quartz.app/Contents/Frameworks/Sparkle.framework/Versions/B/Sparkle" arm64 x86_64
 "$QUARTZ_DIST/Quartz.app/Contents/MacOS/Quartz" --quartz-webkit-info
 "$QUARTZ_DIST/Quartz.app/Contents/MacOS/Quartz" --quartz-webkit-smoke-test
 ```

@@ -215,9 +215,9 @@ else
     codesign "${CODESIGN_ARGS[@]}" "${APP_DIR}"
 fi
 codesign --verify --deep --strict --verbose=2 "${APP_DIR}"
-xcrun lipo "${APP_DIR}/Contents/MacOS/${PRODUCT_NAME}" -verify_arch "${APP_ARCHS[@]}"
-xcrun lipo "${APP_DIR}/Contents/MacOS/${RUNTIME_EXECUTABLE_NAME}" -verify_arch "${APP_ARCHS[@]}"
-xcrun lipo "${EMBEDDED_FRAMEWORK}/Versions/B/Sparkle" -verify_arch "${APP_ARCHS[@]}"
+"${ROOT_DIR}/Scripts/verify-universal-archs.sh" "${APP_DIR}/Contents/MacOS/${PRODUCT_NAME}" "${APP_ARCHS[@]}"
+"${ROOT_DIR}/Scripts/verify-universal-archs.sh" "${APP_DIR}/Contents/MacOS/${RUNTIME_EXECUTABLE_NAME}" "${APP_ARCHS[@]}"
+"${ROOT_DIR}/Scripts/verify-universal-archs.sh" "${EMBEDDED_FRAMEWORK}/Versions/B/Sparkle" "${APP_ARCHS[@]}"
 
 # This reads the loaded WKWebView class location before creating a browser or
 # opening the user's profile. A copied-but-unused engine must fail packaging.

@@ -48,7 +48,7 @@ jobs:
   build:
     needs: workflow-policy
     name: Test and package Quartz WebKit (Xcode 26.6)
-    runs-on: ${{ vars.QUARTZ_WEBKIT_RUNNER || 'blacksmith-6vcpu-macos-26' }}
+    runs-on: ${{ vars.QUARTZ_WEBKIT_RUNNER || 'macos-26' }}
     timeout-minutes: 360
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer

@@ -135,6 +135,8 @@ class WorkflowPolicyTests(unittest.TestCase):
             self.release["jobs"]["release"]["runs-on"],
             "${{ fromJSON(needs.select-webkit-runner.outputs.runner) }}",
         )
+        self.assertIn("Scripts/select-xcode.sh", str(self.build["jobs"]["build"]))
+        self.assertIn("Scripts/select-xcode.sh", str(self.release["jobs"]["release"]))
         self.assertEqual(self.release["jobs"]["verify-published-release"]["runs-on"], "macos-15")
         self.assertEqual(self.release["jobs"]["activate-published-feed"]["runs-on"], "macos-15")
         for workflow in self.workflows.values():

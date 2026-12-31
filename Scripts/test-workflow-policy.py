@@ -143,7 +143,7 @@ class WorkflowPolicyTests(unittest.TestCase):
                 self.assertNotRegex(runner, r"(?i)self-hosted|quartz-mac", name)
                 if "select-webkit-runner.outputs.runner" in runner:
                     continue
-                self.assertRegex(runner, r"^(ubuntu|macos|windows)-", name)
+                self.assertRegex(runner, r"^(ubuntu|macos|windows|xcode)-", name)
 
     def test_pull_request_events_cannot_select_a_self_hosted_runner(self):
         self.assertIn("pull_request", self.build["on"])
@@ -167,7 +167,7 @@ class WorkflowPolicyTests(unittest.TestCase):
                 "QUARTZ_REF": "refs/pull/1/merge",
                 "QUARTZ_USE_SELF_HOSTED": "true",
                 "QUARTZ_WEBKIT_RUNNER": "",
-                "QUARTZ_HOSTED_RUNNER": "macos-26",
+                "QUARTZ_HOSTED_RUNNER": "xcode-27",
             }
             environment.update(case)
             with self.subTest(**case):
@@ -182,7 +182,7 @@ class WorkflowPolicyTests(unittest.TestCase):
                 )
                 runner = json.loads(result.stdout)
                 self.assertIsInstance(runner, str)
-                self.assertRegex(runner, r"^(ubuntu|macos|windows)-")
+                self.assertRegex(runner, r"^(ubuntu|macos|windows|xcode)-")
                 self.assertNotRegex(result.stdout, r"(?i)self-hosted|quartz-mac")
         for job_name in ("build",):
             job_text = str(self.build["jobs"][job_name])

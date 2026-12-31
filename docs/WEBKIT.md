@@ -7,8 +7,8 @@ engine metadata fails the build with setup instructions.
 
 ## Build the engine
 
-Use full Xcode 26.2 or newer and its public macOS SDK. CI selects Xcode 26.6 and
-macOS SDK 26.5. Install the Metal toolchain if needed:
+Use full Xcode 26.2 or newer and its public macOS SDK. CI selects Xcode 27.3
+(build 27C47) and the public macOS 27.3 SDK. Install the Metal toolchain if needed:
 
 ```sh
 xcodebuild -downloadComponent MetalToolchain
@@ -235,10 +235,13 @@ a cache hit still verifies provenance, binary hashes, dependencies, and both
 architectures. The build and release jobs then test Quartz against that engine
 and package a universal app. They allow up to six hours for an uncached build.
 Set the repository variable `QUARTZ_WEBKIT_RUNNER` to a configured runner label
-when using a dedicated engine builder with Xcode 26.6. Otherwise the workflows
-use GitHub's standard `macos-26` hosted runner, which includes Xcode 26.6 at
-`/Applications/Xcode_26.6.app`. Standard GitHub-hosted macOS runners are free for
-this public repository. See
+when using a dedicated engine builder with Xcode 27.3. Otherwise the workflows
+use GitHub's standard `xcode-27` hosted runner. That image defaults to Xcode
+27.1, so CI selects Xcode 27.3 explicitly. GitHub currently installs 27.3 as
+`/Applications/Xcode_27.3_Release_Candidate.app` with a
+`/Applications/Xcode_27.3.app` symlink; both report build 27C47. Standard
+GitHub-hosted macOS runners, including `xcode-27`, are free for this public
+repository. See
 [GitHub-hosted runner specifications](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)
 for CPU, memory, and disk. CI uses four compile jobs; set `QUARTZ_WEBKIT_JOBS` as
 a repository variable to adjust concurrency for a different runner. Local builds
@@ -248,11 +251,11 @@ a cache hit avoids that compilation but always revalidates the prepared products
 
 ### Owner Mac fallback
 
-GitHub-hosted `macos-26` remains the default. If hosted macOS capacity is
+GitHub-hosted `xcode-27` remains the default. If hosted macOS capacity is
 unavailable, the owner can register an Apple Silicon Mac as a repository
 self-hosted runner with labels `self-hosted`, `macOS`, `ARM64`, and `quartz-mac`.
-That Mac needs Xcode 26.6, either at `/Applications/Xcode_26.6.app` or as the
-selected `Xcode.app`.
+That Mac needs Xcode 27.3 (build 27C47), either at `/Applications/Xcode_27.3.app`
+or as the selected `Xcode.app`.
 
 Leave repository variable `QUARTZ_USE_SELF_HOSTED` unset or `false` until the
 Mac is online. Set it to `true` only after the runner is registered. When it is
@@ -287,4 +290,4 @@ Quartz.
 - [Release configuration](https://github.com/QuartzBrowser/WebKit/blob/main/Source/WebKit/Configurations/DebugRelease.xcconfig) and [relocatable service paths](https://github.com/QuartzBrowser/WebKit/blob/main/Source/WebKit/Configurations/RelocatableFrameworksLinkerFlags.xcconfig): service layout and loader paths.
 - [WebKit project](https://github.com/QuartzBrowser/WebKit/blob/main/Source/WebKit/WebKit.xcodeproj/project.pbxproj): framework-to-XPC and library symlinks.
 - [Service entitlement generation](https://github.com/QuartzBrowser/WebKit/blob/main/Source/WebKit/Scripts/process-entitlements.sh): JIT and per-service signing requirements.
-- [GitHub macOS 26 runner image](https://github.com/actions/runner-images/blob/main/images/macos/macos-26-arm64-Readme.md): currently available Xcode installations and SDKs.
+- [GitHub Xcode 27 runner image](https://github.com/actions/runner-images/blob/main/images/macos/xcode-27-arm64-Readme.md): currently available Xcode installations and SDKs.

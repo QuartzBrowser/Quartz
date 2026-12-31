@@ -15,9 +15,9 @@ development checks, and pull request expectations for the macOS browser.
 
 ## Requirements
 
-- Full Xcode 26.2 or newer, including the Metal toolchain; CI selects Xcode 26.6.
-- A macOS version supported by the engine you build. The current Xcode 26.6 /
-  SDK 26.5 build targets macOS 15.4; the prepared engine records its actual minimum.
+- Full Xcode 26.2 or newer, including the Metal toolchain; CI selects Xcode 27.3.
+- A macOS version supported by the engine you build. The current Xcode 27.3 /
+  SDK 27.3 build targets macOS 15.4; the prepared engine records its actual minimum.
 - Git, Python 3, Perl, and enough free storage for the WebKit source and build.
 
 Check prerequisites without downloading or compiling the engine:

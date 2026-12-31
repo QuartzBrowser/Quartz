@@ -145,7 +145,7 @@ jobs:
           QUARTZ_REF: ${{ github.ref }}
           QUARTZ_USE_SELF_HOSTED: ${{ vars.QUARTZ_USE_SELF_HOSTED }}
           QUARTZ_WEBKIT_RUNNER: ${{ vars.QUARTZ_WEBKIT_RUNNER }}
-          QUARTZ_HOSTED_RUNNER: macos-26
+          QUARTZ_HOSTED_RUNNER: xcode-27
         run: python3 Scripts/select-webkit-runner.py
 
   release:
@@ -173,20 +173,11 @@ jobs:
           QUARTZ_REF: ${{ github.ref }}
           QUARTZ_USE_SELF_HOSTED: ${{ vars.QUARTZ_USE_SELF_HOSTED }}
           QUARTZ_WEBKIT_RUNNER: ${{ vars.QUARTZ_WEBKIT_RUNNER }}
-          QUARTZ_HOSTED_RUNNER: macos-26
+          QUARTZ_HOSTED_RUNNER: xcode-27
         run: python3 Scripts/select-webkit-runner.py --assert-safe
 
-      - name: Select Xcode 26.6 when that install is present
-        run: |
-          if [[ -d /Applications/Xcode_26.6.app/Contents/Developer ]]; then
-            echo "DEVELOPER_DIR=/Applications/Xcode_26.6.app/Contents/Developer" >> "$GITHUB_ENV"
-          elif xcodebuild -version | grep -q 'Xcode 26.6'; then
-            echo "DEVELOPER_DIR=$(xcode-select -p)" >> "$GITHUB_ENV"
-          else
-            echo "error: Xcode 26.6 is required" >&2
-            xcodebuild -version >&2 || true
-            exit 1
-          fi
+      - name: Select Xcode 27.3
+        run: Scripts/select-xcode.sh
 
       - name: Prepare the dispatch snapshot on a local release branch
         id: prepare-release-branch

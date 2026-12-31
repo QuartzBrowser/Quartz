@@ -19,7 +19,7 @@ TRUSTED = {
     "QUARTZ_REF": "refs/heads/main",
     "QUARTZ_USE_SELF_HOSTED": "true",
     "QUARTZ_WEBKIT_RUNNER": "",
-    "QUARTZ_HOSTED_RUNNER": "macos-26",
+    "QUARTZ_HOSTED_RUNNER": "xcode-27",
 }
 SELF_HOSTED = ["self-hosted", "macOS", "ARM64", "quartz-mac"]
 
@@ -42,8 +42,8 @@ def select(**overrides):
 
 class SelectWebKitRunnerTests(unittest.TestCase):
     def test_default_stays_on_github_hosted_macos(self):
-        self.assertEqual(select(QUARTZ_USE_SELF_HOSTED=""), "macos-26")
-        self.assertEqual(select(QUARTZ_USE_SELF_HOSTED="false"), "macos-26")
+        self.assertEqual(select(QUARTZ_USE_SELF_HOSTED=""), "xcode-27")
+        self.assertEqual(select(QUARTZ_USE_SELF_HOSTED="false"), "xcode-27")
 
     def test_owner_main_push_can_use_the_mac_when_enabled(self):
         self.assertEqual(select(), SELF_HOSTED)
@@ -65,7 +65,7 @@ class SelectWebKitRunnerTests(unittest.TestCase):
         for case in pull_request_cases:
             with self.subTest(**case):
                 runner = select(**case)
-                self.assertEqual(runner, "macos-26")
+                self.assertEqual(runner, "xcode-27")
                 self.assertNotIn("self-hosted", json.dumps(runner))
                 self.assertNotIn("quartz-mac", json.dumps(runner))
 
@@ -80,7 +80,7 @@ class SelectWebKitRunnerTests(unittest.TestCase):
         ]
         for case in cases:
             with self.subTest(**case):
-                self.assertEqual(select(**case), "macos-26")
+                self.assertEqual(select(**case), "xcode-27")
 
     def test_hosted_override_still_applies_to_untrusted_events(self):
         self.assertEqual(

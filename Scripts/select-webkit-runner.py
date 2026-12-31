@@ -18,7 +18,7 @@ import sys
 
 TRUSTED_REPOSITORY = "QuartzBrowser/Quartz"
 TRUSTED_ACTOR = "culpen90"
-DEFAULT_HOSTED_RUNNER = "macos-26"
+DEFAULT_HOSTED_RUNNER = "xcode-27"
 SELF_HOSTED_LABELS = ["self-hosted", "macOS", "ARM64", "quartz-mac"]
 SELF_HOSTED_ALIASES = {"quartz-mac", "self-hosted", "self-hosted-mac"}
 GITHUB_HOSTED_LABEL = re.compile(

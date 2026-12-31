@@ -227,7 +227,7 @@ No engine tip is selected automatically. Review the
 [engine procedure](WEBKIT_MAINTENANCE.md) and [beta/stable promotion workflow](BETA_UPDATES.md).
 
 The serialized job snapshots the selected application's revision at dispatch,
-selects Xcode 26.6 on the configured macOS 26 runner, restores exact verified
+selects Xcode 27.3 on the configured Xcode 27 runner, restores exact verified
 engine products or builds them, and runs tests, packaging/runtime, and updater
 checks. The pin commit gate refuses application-branch movement during validation.
 semantic-release then packages and signs the release, publishes versioned GitHub

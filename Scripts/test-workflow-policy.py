@@ -120,6 +120,28 @@ class WorkflowPolicyTests(unittest.TestCase):
                 self.assertEqual(step.get("with", {}).get("persist-credentials"), "false")
         self.assertNotRegex(str(self.build), r"\$\{\{\s*secrets\.")
 
+    def test_jobs_run_on_github_hosted_runners(self):
+        github_dir = ROOT / ".github"
+        for path in github_dir.rglob("*"):
+            if path.is_file():
+                self.assertNotRegex(path.read_text(errors="replace"), r"(?i)blacksmith", path)
+        self.assertEqual(
+            self.build["jobs"]["build"]["runs-on"],
+            "${{ vars.QUARTZ_WEBKIT_RUNNER || 'macos-26' }}",
+        )
+        self.assertEqual(
+            self.release["jobs"]["release"]["runs-on"],
+            "${{ vars.QUARTZ_WEBKIT_RUNNER || 'macos-26' }}",
+        )
+        self.assertEqual(self.release["jobs"]["verify-published-release"]["runs-on"], "macos-15")
+        self.assertEqual(self.release["jobs"]["activate-published-feed"]["runs-on"], "macos-15")
+        for workflow in self.workflows.values():
+            for name, job in workflow["jobs"].items():
+                runner = job["runs-on"]
+                if "QUARTZ_WEBKIT_RUNNER" in runner:
+                    continue
+                self.assertRegex(runner, r"^(ubuntu|macos|windows)-", name)
+
     def test_only_publication_and_explicit_feed_activation_receive_write_permissions(self):
         self.assertEqual(self.release["permissions"], {"contents": "read"})
         for name, job in self.release["jobs"].items():

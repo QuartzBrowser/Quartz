@@ -236,11 +236,13 @@ architectures. The build and release jobs then test Quartz against that engine
 and package a universal app. They allow up to six hours for an uncached build.
 Set the repository variable `QUARTZ_WEBKIT_RUNNER` to a configured runner label
 when using a dedicated engine builder with Xcode 26.6. Otherwise the workflows
-keep Quartz's existing Blacksmith provider and six-CPU tier, updated to
-`blacksmith-6vcpu-macos-26`. This runner provides 24 GB RAM and 150 GB SSD according
-to [Blacksmith's runner specifications](https://docs.blacksmith.sh/blacksmith-runners/overview#macos-runners).
-CI uses four compile jobs; set `QUARTZ_WEBKIT_JOBS` as a repository variable to
-adjust concurrency for a different runner. Local builds default to two jobs.
+use GitHub's standard `macos-26` hosted runner, which includes Xcode 26.6 at
+`/Applications/Xcode_26.6.app`. Standard GitHub-hosted macOS runners are free for
+this public repository. See
+[GitHub-hosted runner specifications](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)
+for CPU, memory, and disk. CI uses four compile jobs; set `QUARTZ_WEBKIT_JOBS` as
+a repository variable to adjust concurrency for a different runner. Local builds
+default to two jobs.
 A cold universal engine build still needs hosted validation for its time limit;
 a cache hit avoids that compilation but always revalidates the prepared products.
 

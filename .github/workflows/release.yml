@@ -130,7 +130,7 @@ jobs:
       contents: write
       issues: write
       pull-requests: write
-    runs-on: ${{ vars.QUARTZ_WEBKIT_RUNNER || 'blacksmith-6vcpu-macos-26' }}
+    runs-on: ${{ vars.QUARTZ_WEBKIT_RUNNER || 'macos-26' }}
     timeout-minutes: 360
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
@@ -217,7 +217,7 @@ jobs:
     name: Verify existing public release
     needs: validate-request
     if: github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/beta') && inputs.verify_version != '' && inputs.activate_version == ''
-    runs-on: blacksmith-6vcpu-macos-15
+    runs-on: macos-15
     timeout-minutes: 20
     permissions:
       contents: read
@@ -250,7 +250,7 @@ jobs:
     name: Activate an existing release's signed feed
     needs: validate-request
     if: github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/beta') && inputs.activate_version != '' && inputs.verify_version == ''
-    runs-on: blacksmith-6vcpu-macos-15
+    runs-on: macos-15
     timeout-minutes: 20
     permissions:
       contents: write
